@@ -47,17 +47,17 @@ tauri::Builder::default()
     .expect("The application failed to run.");
 ```
 
-- `taskbar_window_builder()` returns a window builder with what a taskbar window needs: hidden until attached, not focused, and no decorations, taskbar button, resizing or shadow. Add your own settings, such as `transparent(true)`, and build it.
+- `taskbar_window_builder()` returns a window builder configured for the taskbar: hidden until attached, unfocused, and without decorations, a taskbar button, resizing, or a shadow. Add your own settings, such as `transparent(true)`, and build it.
 - The controller shows the window off-screen, attaches it to the taskbar, and calls your factory again whenever the taskbar requires it. The taskbar destroys hosted windows when Explorer restarts or when their monitor is disconnected, and hosted windows are detached when the system DPI changes. Keep the state you want to preserve outside the window.
-- The taskbar layout decides the size of the window, so let the page fill it. Do not show, move or resize the window yourself.
-- While a controller runs, the plugin keeps Tauri from exiting when its last window closes, because the taskbar destroys the window before it is created again. Exit with `AppHandle::exit`, for example from a context menu.
-- The taskbar follows the Windows mode, which can differ from the app mode the page sees through `prefers-color-scheme`. Read `SystemUsesLightTheme` under `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize` to match it.
+- The taskbar layout decides the size of the window, so let the page fill it. Do not show, move, or resize the window yourself.
+- While a controller runs, the plugin keeps Tauri from exiting when its last window closes, because the taskbar destroys the window before it is recreated. Exit with `AppHandle::exit`, for example from a context menu.
+- The taskbar follows the Windows theme mode, which can differ from the app mode the page sees via `prefers-color-scheme`. Read `SystemUsesLightTheme` under `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize` to match it.
 
 `start()` returns a `TaskbarWindowHandle` with the current `window()`, `recreate()` to rebuild the window, and `stop()`. Use `on_event()` on the controller to receive every host event in Rust.
 
 ### Frontend events
 
-When the taskbar moves to another screen edge, including the first layout after attaching, the plugin emits `deskband11lib://taskbar-edge-changed` to the hosted window. The payload is `{ taskbarEdge: "left" | "top" | "right" | "bottom", isVertical: boolean }`. Listening needs the `core:event:default` permission, which `core:default` includes.
+When the taskbar moves to another screen edge, including the first layout after attaching, the plugin emits `deskband11lib://taskbar-edge-changed` to the hosted window. The payload is `{ taskbarEdge: "left" | "top" | "right" | "bottom", isVertical: boolean }`. Listening requires the `core:event:default` permission, which is included in `core:default`.
 
 ```js
 import { listen } from '@tauri-apps/api/event';

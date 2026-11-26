@@ -6,7 +6,7 @@
 
 deskband11lib places a native window inside the Windows 11 taskbar. It finds the free space between the taskbar buttons and the notification area, moves the window there, and keeps it aligned when the taskbar layout changes, when the taskbar moves to another screen edge, and when other hosted windows share the same area.
 
-For Tauri applications, use [tauri-plugin-deskband11lib](https://crates.io/crates/tauri-plugin-deskband11lib), which creates, attaches and recreates webview windows for you. This crate is the lower-level host that works with any window handle.
+For Tauri applications, use [tauri-plugin-deskband11lib](https://crates.io/crates/tauri-plugin-deskband11lib), which creates, attaches, and recreates webview windows for you. This crate is the lower-level host that works with any window handle.
 
 For how the library measures the taskbar, shares space between several hosted windows, and handles each taskbar position, see the [Deskband11Lib README](https://github.com/airtaxi/Deskband11Lib/blob/master/README.md). Deskband11Lib is also available for WinUI 3 and WPF on NuGet, for Python on PyPI, and for Node.js and Electron on npm.
 
@@ -40,9 +40,9 @@ Follow these rules when you host a window:
 
 - Create the host on a thread that runs a Win32 message loop and use it on that thread. `TaskbarContentHost` is not `Send`, so the compiler enforces this.
 - The window must be per-monitor DPI aware. Create it hidden and without a frame.
-- Show the window once while it is still a top-level window, then attach it. A webview that is shown for the first time after it became a child of the taskbar may display only its background.
+- Show the window once while it is still a top-level window, then attach it. A webview that is shown for the first time after becoming a child of the taskbar may display only its background.
 - Leave the size and position of the window to the host while it is attached.
-- When `HostEvent::TaskbarWindowRecreationRequired` is raised, close the host, create the window again, and create a new host for it. The taskbar destroys hosted windows when Explorer restarts or when their monitor is disconnected, and hosted windows are detached when the system DPI changes.
+- When `HostEvent::TaskbarWindowRecreationRequired` is raised, close the host, recreate the window, and create a new host for it. The taskbar destroys hosted windows when Explorer restarts or when their monitor is disconnected, and hosted windows are detached when the system DPI changes.
 - Dropping the host, or calling `close()`, restores the original parent and style of the window. Both are safe inside the event handler.
 
 ## Events
@@ -51,13 +51,13 @@ Follow these rules when you host a window:
 | --- | --- |
 | `Attached` | `attach_when_layout_ready()` completed. |
 | `AttachFailed(error)` | `attach_when_layout_ready()` failed. |
-| `TaskbarWindowRecreated` | Explorer restarted and created the taskbar again. |
+| `TaskbarWindowRecreated` | Explorer restarted and recreated the taskbar. |
 | `TaskbarWindowDisappeared` | The taskbar the window sat on disappeared, for example because its monitor was disconnected. |
 | `TaskbarDpiChanged` | The system DPI changed. The window has been hidden and detached. |
 | `TaskbarWindowRecreationRequired` | Raised together with each of the three events above. One match arm covers all of them. |
 | `TaskbarEdgeChanged(edge)` | The taskbar moved to another screen edge, including the first layout after attaching. |
 | `ContentBoundsChanged { .. }` | The window received a new size, in effective pixels. |
-| `LayoutError(error)` | An unexpected error occurred while the layout was updated. |
+| `LayoutError(error)` | An unexpected error occurred while updating the layout. |
 
 ## Options
 
@@ -83,7 +83,7 @@ Invalid values return `Error::Native` with `ResultCode::InvalidArgument` and a m
 
 ## Native library
 
-The crate bundles `deskband11lib.dll` for x64 and ARM64, and its build script copies the library for the target architecture next to the executables of the build. Ship that file next to your executable. At run time the library is loaded from the path in `DESKBAND11LIB_LIBRARY_PATH` when it is set, otherwise from the directory of the executable. Debug builds also fall back to the copy bundled with the crate.
+The crate bundles `deskband11lib.dll` for x64 and ARM64, and its build script copies the library for the target architecture next to the build executables. Ship that file next to your executable. At runtime, the library is loaded from `DESKBAND11LIB_LIBRARY_PATH` if set, or from the executable's directory otherwise. Debug builds also fall back to the copy bundled with the crate.
 
 ## Building from source
 

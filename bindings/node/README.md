@@ -23,7 +23,7 @@ npm install deskband11lib
 
 ## Electron
 
-`ElectronTaskbarWindowController` creates your window, attaches it to the taskbar, and creates it again whenever the taskbar requires it.
+`ElectronTaskbarWindowController` creates your window, attaches it to the taskbar, and recreates it whenever the taskbar requires it.
 
 ```js
 const { app, BrowserWindow } = require('electron');
@@ -40,9 +40,9 @@ app.whenReady().then(() => {
 });
 ```
 
-- `createTaskbarWindowOptions()` adds what a taskbar window needs: hidden until attached, no frame, no taskbar button or Alt+Tab entry, and no resizing or rounded corners. Use `transparent: true` to let the taskbar material show through the page.
+- `createTaskbarWindowOptions()` adds the settings a taskbar window needs: hidden until attached, no frame, no taskbar button or Alt+Tab entry, and no resizing or rounded corners. Use `transparent: true` to let the taskbar material show through the page.
 - The taskbar layout decides the size of the window, so let the page fill the window. Do not show, move, or resize the window yourself.
-- The taskbar follows the Windows mode, which can differ from the app mode the page sees through `prefers-color-scheme`. `nativeTheme.shouldUseDarkColorsForSystemIntegratedUI` tells you which one the taskbar uses.
+- The taskbar follows the Windows theme mode, which can differ from the app mode the page sees via `prefers-color-scheme`. `nativeTheme.shouldUseDarkColorsForSystemIntegratedUI` tells you which one the taskbar uses.
 - The taskbar destroys hosted windows when Explorer restarts or when the monitor they sit on is disconnected, and hosted windows are detached when the system DPI changes. The controller handles all three cases by destroying the old window and calling your factory again, so keep the state you want to preserve outside the window.
 - While the controller runs, it keeps Electron from quitting when the last window closes. If your app quits from its own `window-all-closed` listener, skip that while `controller.isRecreating` is true, and give users another way to exit, such as a context menu.
 
@@ -81,8 +81,8 @@ Follow these rules when you host a window yourself:
 
 - Create the host on a thread that runs a Win32 message loop and call every method on that thread. The main process of Electron runs one; a plain Node.js process does not.
 - The window must be per-monitor DPI aware. Electron windows are.
-- Create the window hidden and without a frame. An Electron window must be shown once while it is still a top-level window, or it displays only its background color after it is attached; show it off-screen without activation, then attach it.
-- When `taskbarWindowRecreationRequired` is emitted, close the host, create the window again, and create a new host for it.
+- Create the window hidden and without a frame. An Electron window must be shown once while it is still a top-level window, otherwise it displays only its background color after attaching. Show it off-screen without activation, then attach it.
+- When `taskbarWindowRecreationRequired` is emitted, close the host, recreate the window, and create a new host for it.
 - Call `close()` when you no longer need the host. It restores the original parent and style of the window.
 
 Events are read from the native library every `eventPollInterval` milliseconds, 50 by default, and emitted on the same thread.
@@ -95,13 +95,13 @@ Events are read from the native library every `eventPollInterval` milliseconds, 
 | --- | --- |
 | `attached` | `attachWhenLayoutReady()` completed. |
 | `attachFailed` | `attachWhenLayoutReady()` failed. `errorMessage` describes why. |
-| `taskbarWindowRecreated` | Explorer restarted and created the taskbar again. |
+| `taskbarWindowRecreated` | Explorer restarted and recreated the taskbar. |
 | `taskbarWindowDisappeared` | The taskbar the window sat on disappeared, for example because its monitor was disconnected. |
 | `taskbarDpiChanged` | The system DPI changed. The window has been hidden and detached. |
 | `taskbarWindowRecreationRequired` | Emitted together with each of the three events above. One listener covers all of them. |
 | `taskbarEdgeChanged` | The taskbar moved to another screen edge, including the first layout after attaching. |
 | `contentBoundsChanged` | The window received a new size, in effective pixels. |
-| `layoutError` | An unexpected error occurred while the layout was updated. |
+| `layoutError` | An unexpected error occurred while updating the layout. |
 
 ## Options
 
@@ -122,7 +122,7 @@ Options that are left out keep the defaults of the native library.
 | `trackTaskbarButtons` | `true` | Measures the taskbar buttons through UI Automation so the window never covers them. |
 | `trackNotificationArea` | `true` | Keeps the window away from the notification area. |
 | `layoutRefreshInterval` | `500` | Milliseconds between layout refreshes. |
-| `eventPollInterval` | `50` | Milliseconds between reads of host events. |
+| `eventPollInterval` | `50` | Milliseconds between host event polls. |
 
 Invalid values throw `Deskband11LibError` with `result` set to `ResultCode.InvalidArgument` and a message that names the option.
 

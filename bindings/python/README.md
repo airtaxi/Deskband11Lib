@@ -6,7 +6,7 @@
 
 deskband11lib places a Python window inside the Windows 11 taskbar. It finds the free space between the taskbar buttons and the notification area, moves the window there, and keeps it aligned when the taskbar layout changes, when the taskbar moves to another screen edge, and when other hosted windows share the same area.
 
-The package wraps the Deskband11Lib native library through ctypes, so it works with any toolkit that can give you a window handle. A ready-made controller is included for PySide6 and PyQt6.
+The package wraps the Deskband11Lib native library through ctypes, so it works with any toolkit that exposes a window handle. A ready-made controller is included for PySide6 and PyQt6.
 
 For how the library measures the taskbar, shares space between several hosted windows, and handles each taskbar position, see the [Deskband11Lib README](https://github.com/airtaxi/Deskband11Lib/blob/master/README.md). Deskband11Lib is also available for WinUI 3 and WPF as NuGet packages.
 
@@ -43,7 +43,7 @@ controller.start()
 sys.exit(application.exec())
 ```
 
-The taskbar destroys hosted windows when Explorer restarts or when the monitor they sit on is disconnected, and hosted windows are detached when the system DPI changes. The controller handles all three cases by closing the old widget and calling your factory again, so keep the widget state you want to preserve outside the widget. Because the widget is closed and created again, `start()` turns off `quitOnLastWindowClosed`; give users another way to exit, such as a context menu.
+The taskbar destroys hosted windows when Explorer restarts or when the monitor they sit on is disconnected, and hosted windows are detached when the system DPI changes. The controller handles all three cases by closing the old widget and calling your factory again, so keep the widget state you want to preserve outside the widget. Because the widget is closed and recreated, `start()` turns off `quitOnLastWindowClosed`; give users another way to exit, such as a context menu.
 
 Connect to the controller hooks to react to the taskbar:
 
@@ -71,8 +71,8 @@ Follow these rules when you host a window yourself:
 
 - Create the host on the UI thread and call every method on that thread. The thread must run a Win32 message loop; the main loop of Qt, Tk, or wxPython does.
 - Create the window hidden and without a frame. Show it without activating it after the host attaches.
-- Leave the size and position of the window to the host while it is attached. The host applies them only when the taskbar layout changes, so a size set by the toolkit stays until the next layout change. Toolkits that fit a window to its content when it is first shown need the window resized to the size from the latest `content_bounds_changed` event before it is shown.
-- When `taskbar_window_recreation_required` is raised, close the host, create the window again, and create a new host for it.
+- Leave the size and position of the window to the host while it is attached. The host applies them only when the taskbar layout changes, so a size set by the toolkit stays until the next layout change. For toolkits that fit a window to its content when it is first shown, resize the window to the dimensions from the latest `content_bounds_changed` event before showing it.
+- When `taskbar_window_recreation_required` is raised, close the host, recreate the window, and create a new host for it.
 - Call `close()` when you no longer need the host. It restores the original parent and style of the window.
 
 ## Events
@@ -83,13 +83,13 @@ Each host exposes these hooks. Handlers receive a `HostEvent` and run on the UI 
 | --- | --- |
 | `attached` | `attach_when_layout_ready()` completed. |
 | `attach_failed` | `attach_when_layout_ready()` failed. `error_message` describes why. |
-| `taskbar_window_recreated` | Explorer restarted and created the taskbar again. |
+| `taskbar_window_recreated` | Explorer restarted and recreated the taskbar. |
 | `taskbar_window_disappeared` | The taskbar the window sat on disappeared, for example because its monitor was disconnected. |
 | `taskbar_dpi_changed` | The system DPI changed. The window has been hidden and detached. |
 | `taskbar_window_recreation_required` | Raised together with each of the three events above. One handler covers all of them. |
 | `taskbar_edge_changed` | The taskbar moved to another screen edge, including the first layout after attaching. |
 | `content_bounds_changed` | The window received a new size, in effective pixels. |
-| `error` | An unexpected error occurred while the layout was updated. |
+| `error` | An unexpected error occurred while updating the layout. |
 
 ## Options
 
