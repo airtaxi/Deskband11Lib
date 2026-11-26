@@ -331,8 +331,8 @@ tauri::<span class="t">Builder</span>::default()
       <div class="container">
         <div class="section-head section-head-stacked">
           <h2 id="instances-title"><span lang="en">Several instances in one area</span><span lang="ko">한 영역을 나눠 쓰는 여러 인스턴스</span></h2>
-          <p class="section-intro" lang="en">Instances that target the same area on the same monitor coordinate through a shared-memory slot registry and split the space without overlapping. Fixed instances, with a finite <code>PreferredWidth</code>, are served first in <code>ManualSlotPriority</code> order, then in arrival order. Stretch instances, with <code>PreferredWidth = double.MaxValue</code>, share whatever is left.</p>
-          <p class="section-intro" lang="ko">같은 모니터의 같은 영역을 대상으로 하는 인스턴스들은 공유 메모리 슬롯 레지스트리로 서로 조정하여 겹치지 않게 공간을 나눕니다. <code>PreferredWidth</code>가 유한한 Fixed 인스턴스가 <code>ManualSlotPriority</code> 순서, 그다음 도착 순서에 따라 먼저 너비를 받고, <code>PreferredWidth = double.MaxValue</code>인 Stretch 인스턴스들은 남은 공간을 똑같이 나눕니다.</p>
+          <p class="section-intro" lang="en">When multiple instances target the same area on the same monitor, they automatically divide the space without overlapping. Fixed instances (with a numeric <code>PreferredWidth</code>) get their requested width first, ordered by <code>ManualSlotPriority</code> and then start order. Stretch instances (with <code>PreferredWidth = double.MaxValue</code>) split whatever space is left equally.</p>
+          <p class="section-intro" lang="ko">같은 모니터의 같은 영역에 여러 인스턴스를 띄우면 서로 겹치지 않게 공간을 자동으로 나눠 씁니다. <code>PreferredWidth</code>에 숫자를 지정한 Fixed 인스턴스가 <code>ManualSlotPriority</code> 순서(같은 값이면 실행된 순서)대로 먼저 너비를 받고, <code>PreferredWidth = double.MaxValue</code>로 설정한 Stretch 인스턴스들이 남은 공간을 똑같이 나눕니다.</p>
         </div>
 
         <div class="demo demo-instances" id="instances-demo">
