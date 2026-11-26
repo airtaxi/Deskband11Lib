@@ -67,10 +67,10 @@
         </h1>
 
         <div class="hero-row">
-          <div class="hero-copy">
-            <p class="lead" lang="en">Deskband11Lib parents your window to the taskbar and fits it into the free space between the app buttons and the notification area. Use it for timers, media controls, build status, or anything else that should stay in view without opening a window. Packages are available for .NET, Python, Node.js, and Rust.</p>
-            <p class="lead" lang="ko">Deskband11Lib는 앱 창을 작업 표시줄의 자식 창으로 붙이고, 앱 버튼과 알림 영역 사이에 남는 공간에 맞춰 크기를 조정합니다. 타이머, 미디어 컨트롤, 빌드 상태처럼 별도 창을 열지 않고도 늘 보여야 하는 기능에 활용할 수 있습니다. 패키지는 .NET, Python, Node.js, Rust용으로 제공됩니다.</p>
-          </div>
+        <div class="hero-copy">
+          <p class="lead" lang="en">Deskband11Lib parents your window to the taskbar and fits it into the free space between the app buttons and the notification area. Use it for timers, media controls, build status, or anything else that should stay in view without opening a window. Packages are available for .NET, Python, Node.js, and Rust.</p>
+          <p class="lead" lang="ko">Deskband11Lib는 앱 창을 작업 표시줄의 자식 창으로 붙이고, 앱 버튼과 알림 영역 사이에 남는 공간에 맞춰 크기를 조정합니다. 타이머, 미디어 컨트롤, 빌드 상태처럼 별도 창을 열지 않고도 항상 화면에 보여야 하는 기능에 활용할 수 있습니다. 패키지는 .NET, Python, Node.js, Rust용으로 제공됩니다.</p>
+        </div>
 
           <div class="hero-act">
             <div class="install">
@@ -172,7 +172,7 @@
               <p class="section-intro" lang="en">Create a window, pass it and its root element to <code>TaskbarContentHost</code>, then attach it once the taskbar layout is ready. WinUI 3 and WPF share the same API; only the <code>Window</code> and <code>FrameworkElement</code> types come from different namespaces.</p>
               <p class="section-intro" lang="ko">창을 만든 다음 창과 루트 요소를 <code>TaskbarContentHost</code>에 넘기고, 작업 표시줄 레이아웃이 준비되면 창을 붙입니다. WinUI 3와 WPF는 같은 API를 사용하며, <code>Window</code>와 <code>FrameworkElement</code> 타입의 네임스페이스만 다릅니다.</p>
               <p class="note" lang="en">The snippets show the shape of the API. For window lifetime, startup order, and framework-specific hosting, start from the <a href="https://github.com/airtaxi/Deskband11Lib/tree/master/Deskband11Lib.WinUI.Sample">WinUI 3 sample</a> or the <a href="https://github.com/airtaxi/Deskband11Lib/tree/master/Deskband11Lib.Wpf.Sample">WPF sample</a>, which also sets up a transparent borderless host window.</p>
-              <p class="note" lang="ko">위 코드는 API의 형태만 보여 줍니다. 창 수명 주기, 시작 순서, 프레임워크별 호스팅 처리는 <a href="https://github.com/airtaxi/Deskband11Lib/tree/master/Deskband11Lib.WinUI.Sample">WinUI 3 샘플</a>이나 <a href="https://github.com/airtaxi/Deskband11Lib/tree/master/Deskband11Lib.Wpf.Sample">WPF 샘플</a>에서 시작하시는 것을 권장합니다. WPF 샘플에는 테두리 없는 투명 호스트 창 설정도 들어 있습니다.</p>
+              <p class="note" lang="ko">이 코드는 API의 기본 형태만 보여 줍니다. 창 수명 주기, 시작 순서, 프레임워크별 호스팅 처리는 <a href="https://github.com/airtaxi/Deskband11Lib/tree/master/Deskband11Lib.WinUI.Sample">WinUI 3 샘플</a>이나 <a href="https://github.com/airtaxi/Deskband11Lib/tree/master/Deskband11Lib.Wpf.Sample">WPF 샘플</a>에서 시작하는 것을 권장합니다. WPF 샘플에는 테두리 없는 투명 호스트 창 설정도 들어 있습니다.</p>
             </div>
             <div class="quick-start-copy" data-framework-panel="python" hidden>
               <p class="section-intro" lang="en"><code>QtTaskbarWidgetController</code> creates your widget through a factory, removes its frame, attaches it to the taskbar, and shows it once it is in place. It works with PySide6 and PyQt6, and <code>TaskbarContentHost</code> hosts a window from any other toolkit by its handle.</p>
@@ -181,13 +181,13 @@
               <p class="note" lang="ko">작업 표시줄 테마를 따라가고 가로와 세로 레이아웃을 전환하는 완성된 위젯은 <a href="https://github.com/airtaxi/Deskband11Lib/blob/master/bindings/python/samples/pyside6_clock.py">PySide6 시계 샘플</a>에서 확인할 수 있습니다. 다른 툴킷의 창을 호스팅하는 방법과 이벤트, 옵션은 <a href="https://github.com/airtaxi/Deskband11Lib/tree/master/bindings/python">패키지 README</a>에 정리되어 있습니다.</p>
             </div>
             <div class="quick-start-copy" data-framework-panel="electron" hidden>
-              <p class="section-intro" lang="en"><code>ElectronTaskbarWindowController</code> creates your <code>BrowserWindow</code> through a factory, attaches it to the taskbar, and creates it again whenever the taskbar requires it. Use it from the main process; <code>createTaskbarWindowOptions()</code> adds the window settings a taskbar window needs.</p>
+              <p class="section-intro" lang="en"><code>ElectronTaskbarWindowController</code> creates your <code>BrowserWindow</code> through a factory, attaches it to the taskbar, and recreates it whenever the taskbar requires it. Use it from the main process; <code>createTaskbarWindowOptions()</code> adds the window settings a taskbar window needs.</p>
               <p class="section-intro" lang="ko"><code>ElectronTaskbarWindowController</code>는 팩토리로 <code>BrowserWindow</code>를 만들어 작업 표시줄에 붙이고, 작업 표시줄이 요구할 때마다 창을 다시 만듭니다. 메인 프로세스에서 사용하며, <code>createTaskbarWindowOptions()</code>가 작업 표시줄 창에 필요한 창 설정을 채워 줍니다.</p>
               <p class="note" lang="en">For a complete widget that follows the taskbar theme and switches between horizontal and vertical layouts, start from the <a href="https://github.com/airtaxi/Deskband11Lib/tree/master/bindings/node/samples/electron-clock">Electron clock sample</a>. Packaging with asar and hosting a window by its handle are covered in the <a href="https://github.com/airtaxi/Deskband11Lib/tree/master/bindings/node">package README</a>.</p>
               <p class="note" lang="ko">작업 표시줄 테마를 따라가고 가로와 세로 레이아웃을 전환하는 완성된 위젯은 <a href="https://github.com/airtaxi/Deskband11Lib/tree/master/bindings/node/samples/electron-clock">Electron 시계 샘플</a>에서 확인할 수 있습니다. asar로 패키징하는 방법과 창 핸들로 직접 호스팅하는 방법은 <a href="https://github.com/airtaxi/Deskband11Lib/tree/master/bindings/node">패키지 README</a>에 정리되어 있습니다.</p>
             </div>
             <div class="quick-start-copy" data-framework-panel="tauri" hidden>
-              <p class="section-intro" lang="en">Register the plugin, then start a <code>TaskbarWindowController</code> from the setup hook. <code>taskbar_window_builder()</code> returns a webview window builder with the settings a taskbar window needs, and the controller creates the window again whenever the taskbar requires it.</p>
+              <p class="section-intro" lang="en">Register the plugin, then start a <code>TaskbarWindowController</code> from the setup hook. <code>taskbar_window_builder()</code> returns a webview window builder with the settings a taskbar window needs, and the controller recreates the window whenever the taskbar requires it.</p>
               <p class="section-intro" lang="ko">플러그인을 등록한 뒤 setup 훅에서 <code>TaskbarWindowController</code>를 시작합니다. <code>taskbar_window_builder()</code>는 작업 표시줄 창에 필요한 설정이 들어간 웹뷰 창 빌더를 돌려주고, 컨트롤러는 작업 표시줄이 요구할 때마다 창을 다시 만듭니다.</p>
               <p class="note" lang="en">For a complete widget that follows the taskbar theme and switches between horizontal and vertical layouts, start from the <a href="https://github.com/airtaxi/Deskband11Lib/tree/master/bindings/rust/samples/tauri-clock">Tauri clock sample</a>. Bundling <code>deskband11lib.dll</code> into the installer and listening to taskbar events in the frontend are covered in the <a href="https://github.com/airtaxi/Deskband11Lib/tree/master/bindings/rust/tauri-plugin-deskband11lib">plugin README</a>. Rust apps without Tauri can use the <a href="https://crates.io/crates/deskband11lib"><code>deskband11lib</code> crate</a>.</p>
               <p class="note" lang="ko">작업 표시줄 테마를 따라가고 가로와 세로 레이아웃을 전환하는 완성된 위젯은 <a href="https://github.com/airtaxi/Deskband11Lib/tree/master/bindings/rust/samples/tauri-clock">Tauri 시계 샘플</a>에서 확인할 수 있습니다. 설치 파일에 <code>deskband11lib.dll</code>을 포함하는 방법과 프런트엔드에서 작업 표시줄 이벤트를 받는 방법은 <a href="https://github.com/airtaxi/Deskband11Lib/tree/master/bindings/rust/tauri-plugin-deskband11lib">플러그인 README</a>에 정리되어 있습니다. Tauri를 쓰지 않는 Rust 앱은 <a href="https://crates.io/crates/deskband11lib"><code>deskband11lib</code> 크레이트</a>를 사용하면 됩니다.</p>
@@ -415,7 +415,7 @@ tauri::<span class="t">Builder</span>::default()
               <tr>
                 <td><code>PreferredMonitorIdentity</code></td>
                 <td><code>0</code></td>
-                <td><span lang="en"><code>0</code> uses the primary taskbar. <code>1</code> and up pick secondary taskbars from left to right, falling back to the primary taskbar when that monitor is missing.</span><span lang="ko"><code>0</code>이면 기본 작업 표시줄을 사용합니다. <code>1</code>부터는 화면 왼쪽부터 순서대로 보조 모니터의 작업 표시줄을 고르며, 해당 모니터가 없으면 기본 작업 표시줄로 돌아갑니다.</span></td>
+                <td><span lang="en"><code>0</code> uses the primary taskbar. <code>1</code> and up pick secondary taskbars from left to right, falling back to the primary taskbar when that monitor is missing.</span><span lang="ko"><code>0</code>이면 기본 작업 표시줄을 사용합니다. <code>1</code>부터는 화면 왼쪽에서 오른쪽 순서대로 보조 모니터의 작업 표시줄을 고르며, 해당 모니터가 없으면 기본 작업 표시줄을 사용합니다.</span></td>
               </tr>
               <tr>
                 <td><code>ManualSlotPriority</code></td>
@@ -481,7 +481,7 @@ tauri::<span class="t">Builder</span>::default()
               <li>Rust 1.90 or later. The Tauri plugin needs Tauri 2.12 or later.</li>
             </ul>
             <ul class="requirements" lang="ko">
-              <li>Windows 11이 필요합니다. Python, Node.js, Rust 패키지에는 x64용과 ARM64용 네이티브 라이브러리가 들어 있습니다.</li>
+              <li>Windows 11이 필요합니다. Python, Node.js, Rust 패키지에는 x64 및 ARM64용 네이티브 라이브러리가 포함되어 있습니다.</li>
               <li>NuGet 패키지는 .NET 10이 필요하며, 대상 프레임워크는 <code>net10.0-windows10.0.26100.0</code>입니다. WinUI 3 앱에는 Windows App SDK가 필요합니다.</li>
               <li>Python 패키지는 Python 3.10 이상이 필요합니다.</li>
               <li>Node.js 패키지는 Node.js 22 이상이 필요합니다. Electron에서는 메인 프로세스에서 사용합니다.</li>
@@ -536,7 +536,7 @@ tauri::<span class="t">Builder</span>::default()
             <ul class="package-list">
               <li class="package">
                 <h4 class="package-name"><code>tauri-plugin-deskband11lib</code></h4>
-                <p><span lang="en">Tauri v2 plugin that creates webview windows, attaches them to the taskbar, and creates them again when the taskbar requires it.</span><span lang="ko">웹뷰 창을 만들어 작업 표시줄에 붙이고, 작업 표시줄이 요구할 때 창을 다시 만드는 Tauri v2 플러그인입니다.</span></p>
+                <p><span lang="en">Tauri v2 plugin that creates webview windows, attaches them to the taskbar, and recreates them when the taskbar requires it.</span><span lang="ko">웹뷰 창을 만들어 작업 표시줄에 붙이고, 작업 표시줄이 요구할 때 창을 다시 만드는 Tauri v2 플러그인입니다.</span></p>
                 <a class="package-link" href="https://crates.io/crates/tauri-plugin-deskband11lib">crates.io</a>
               </li>
               <li class="package">
@@ -559,7 +559,7 @@ tauri::<span class="t">Builder</span>::default()
           <p lang="en">The idea of hosting app content in the Windows 11 taskbar comes from <a href="https://github.com/zadjii/Deskband11">Deskband11</a> by <a href="https://github.com/zadjii">zadjii</a>.</p>
           <p lang="ko">Windows 11 작업 표시줄 안에 앱 콘텐츠를 배치한다는 아이디어는 <a href="https://github.com/zadjii">zadjii</a>의 <a href="https://github.com/zadjii/Deskband11">Deskband11</a>에서 시작되었습니다.</p>
           <p lang="en">Supported by the <a href="https://fossforall.org">FOSS for All</a> <a href="https://forum.fossforall.org/t/foss-for-all-microgrants-2026/162">Microgrants 2026</a> program.</p>
-          <p lang="ko"><a href="https://fossforall.org">FOSS for All</a>의 <a href="https://forum.fossforall.org/t/foss-for-all-microgrants-2026/162">Microgrants 2026</a> 지원 사업으로부터 후원을 받고 있습니다.</p>
+          <p lang="ko"><a href="https://fossforall.org">FOSS for All</a>의 <a href="https://forum.fossforall.org/t/foss-for-all-microgrants-2026/162">Microgrants 2026</a> 프로그램의 후원을 받고 있습니다.</p>
           <p lang="en">Released under the <a href="https://github.com/airtaxi/Deskband11Lib/blob/master/LICENSE">MIT License</a>. Created by <a href="https://github.com/airtaxi">Howon Lee (airtaxi)</a>.</p>
           <p lang="ko"><a href="https://github.com/airtaxi/Deskband11Lib/blob/master/LICENSE">MIT 라이선스</a>로 배포됩니다. <a href="https://github.com/airtaxi">Howon Lee (airtaxi)</a>가 만들었습니다.</p>
         </div>

@@ -23,9 +23,9 @@ Deskband11Lib comes in packages for several languages and UI frameworks, all bui
 | --- | --- | --- |
 | `Deskband11Lib.Core` | [NuGet](https://www.nuget.org/packages/Deskband11Lib.Core) | Taskbar window discovery, layout calculation, UI Automation measurement, Explorer restart monitoring, and Win32 HWND hosting engine. Independent of any UI framework, and installed automatically with the WinUI or WPF package. |
 | `Deskband11Lib.WinUI` | [NuGet](https://www.nuget.org/packages/Deskband11Lib.WinUI) | WinUI 3 facade. Build taskbar widgets with the same WinUI controls, styling, and composition features used by your app. |
-| `Deskband11Lib.Wpf` | [NuGet](https://www.nuget.org/packages/Deskband11Lib.Wpf) | WPF facade. Bring WPF-based content into the Windows 11 taskbar with the same simple API. |
+| `Deskband11Lib.Wpf` | [NuGet](https://www.nuget.org/packages/Deskband11Lib.Wpf) | WPF facade. Host WPF-based content in the Windows 11 taskbar with the same API. |
 | `deskband11lib` | [PyPI](https://pypi.org/project/deskband11lib/) | Python package with a controller for PySide6 and PyQt6 widgets. Hosts a window from any other toolkit by its handle. See the [Python README](https://github.com/airtaxi/Deskband11Lib/blob/master/bindings/python/README.md). |
-| `deskband11lib` | [npm](https://www.npmjs.com/package/deskband11lib) | Node.js package with a controller for Electron windows. See the [Node.js README](https://github.com/airtaxi/Deskband11Lib/blob/master/bindings/node/README.md). |
+| `deskband11lib` | [npm](https://www.npmjs.com/package/deskband11lib) | Node.js package with a controller for Electron windows. Also hosts any window by its handle. See the [Node.js README](https://github.com/airtaxi/Deskband11Lib/blob/master/bindings/node/README.md). |
 | `tauri-plugin-deskband11lib` | [crates.io](https://crates.io/crates/tauri-plugin-deskband11lib) | Tauri v2 plugin that creates webview windows, attaches them to the taskbar, and recreates them when needed. See the [Tauri plugin README](https://github.com/airtaxi/Deskband11Lib/blob/master/bindings/rust/tauri-plugin-deskband11lib/README.md). |
 | `deskband11lib` | [crates.io](https://crates.io/crates/deskband11lib) | Rust crate that hosts any window by its handle. See the [Rust README](https://github.com/airtaxi/Deskband11Lib/blob/master/bindings/rust/deskband11lib/README.md). |
 
@@ -37,10 +37,10 @@ More .NET UI frameworks, such as Avalonia, can be added as facade packages on to
 - Show live information where users can see it at a glance without opening a full window.
 - Add compact controls for actions such as timers, media playback, account switching, build status, device monitoring, or quick launch workflows.
 - Automatically fit content into the available taskbar space without overlapping pinned apps or the notification area.
-- Work on every taskbar position, including the top, left, and right positions available from Windows 11 26H2. Content follows the taskbar when it moves.
+- Work on every taskbar position, including the top, left, and right positions introduced in Windows 11 26H2. Content follows the taskbar when it moves.
 - Run multiple instances side by side in the same taskbar area with automatic slot coordination. Each instance gets its fair share of the available space.
 - Built-in easing functions (Linear, Sine, Quadratic, Cubic, Quartic, Quintic, Exponential, Circle) for smooth layout animations.
-- High refresh rate mode, on by default, matches the layout animation timer to the target monitor's current refresh rate for smoother motion on high refresh rate displays.
+- High refresh rate mode, on by default, matches the layout animation timer to the target monitor's current refresh rate for smoother motion on high-refresh-rate displays.
 - Recover cleanly when Explorer restarts by letting the application rebuild its hosted window. The Qt, Electron, and Tauri controllers rebuild it for you.
 - WinUI facade supports Windows App SDK apps and NativeAOT publishing.
 
@@ -147,7 +147,7 @@ Windows from other toolkits, such as Tk or wxPython, are hosted by passing their
 
 ### Electron
 
-`ElectronTaskbarWindowController` creates your `BrowserWindow` through a factory, attaches it to the taskbar, and creates it again whenever the taskbar requires it. Use it from the main process.
+`ElectronTaskbarWindowController` creates your `BrowserWindow` through a factory, attaches it to the taskbar, and recreates it whenever the taskbar requires it. Use it from the main process.
 
 ```js
 const { app, BrowserWindow } = require('electron');
@@ -217,7 +217,7 @@ host.TaskbarWindowRecreationRequired += async (_, _) =>
 };
 ```
 
-The Qt, Electron, and Tauri controllers already handle it by destroying the window and calling your window factory again. If you need to tell the cases apart, the individual events below are raised alongside it as well.
+The Qt, Electron, and Tauri controllers already handle it by destroying the window and calling your window factory again. If you need to tell the cases apart, the individual events below are also raised alongside it.
 
 ### Explorer Restart
 
@@ -313,7 +313,7 @@ Everything built on `PreferredWidth` follows the same rule. Stretch mode (`doubl
 
 Your content element, on the other hand, receives its real on-screen size. On a left or right taskbar, the library sets `FrameworkElement.Width` to the thickness the content was given and `FrameworkElement.Height` to the allocated length. With the default options (`PreferredWidth = 360`, `PreferredHeight = 48`), content on a 48 epx wide vertical taskbar is 48 epx wide and up to 360 epx tall.
 
-A vertical taskbar becomes much wider when taskbar buttons are never combined and show labels. Content still keeps `PreferredHeight` across the taskbar. To fill the full thickness on every taskbar, set `PreferredHeight = double.MaxValue`; on a bottom or top taskbar, the height is still capped by the taskbar.
+A vertical taskbar becomes much wider when taskbar buttons are never combined and show labels. Content still uses `PreferredHeight` across the taskbar. To fill the full thickness on every taskbar, set `PreferredHeight = double.MaxValue`; on a bottom or top taskbar, the height is still capped by the taskbar.
 
 Free space is usually shorter on a vertical taskbar, because the notification area stacks its icons vertically and takes up a large part of the taskbar. Design the vertical layout for a compact length.
 
@@ -344,7 +344,7 @@ host.TaskbarEdgeChanged += (_, _) =>
 };
 ```
 
-`ApplyTaskbarOrientation` stands for a method in your own content. The sample projects implement it by keeping one horizontal and one vertical layout and toggling their visibility.
+`ApplyTaskbarOrientation` is a placeholder for a method in your own content. The sample projects implement it by keeping one horizontal and one vertical layout and toggling their visibility.
 
 Layout animation is skipped when the taskbar switches between horizontal and vertical.
 
@@ -354,7 +354,7 @@ Deskband11Lib gives your app a taskbar-sized surface and keeps that surface alig
 
 - Finds the primary taskbar window, `Shell_TrayWnd`, or a secondary monitor's taskbar window, `Shell_SecondaryTrayWnd`, based on `PreferredMonitorIdentity`.
 - Creates or receives a normal framework `Window` from the application.
-- Changes the window style from popup-style top-level window to child window.
+- Changes the window style from a popup-style top-level window to a child window.
 - Calls `SetParent` to place the window under the taskbar.
 - Detects which screen edge the taskbar sits on by comparing the taskbar window with its monitor.
 - Calculates the available space along the taskbar between the taskbar buttons and the notification area, taking taskbar alignment (left or top, or center) into account.
