@@ -34,8 +34,8 @@ use tauri_plugin_deskband11lib::{TaskbarContentHostOptions, TaskbarWindowControl
 tauri::Builder::default()
     .plugin(tauri_plugin_deskband11lib::init())
     .setup(|app| {
-        TaskbarWindowController::new(app.handle(), |app| {
-            taskbar_window_builder(app, "widget", WebviewUrl::App("index.html".into()))
+        TaskbarWindowController::new(app.handle(), "widget", |app, label| {
+            taskbar_window_builder(app, label, WebviewUrl::App("index.html".into()))
                 .transparent(true)
                 .build()
         })
@@ -49,6 +49,7 @@ tauri::Builder::default()
 
 - `taskbar_window_builder()` returns a window builder configured for the taskbar: hidden until attached, unfocused, and without decorations, a taskbar button, resizing, or a shadow. Add your own settings, such as `transparent(true)`, and build it.
 - The controller shows the window off-screen, attaches it to the taskbar, and calls your factory again whenever the taskbar requires it. The taskbar destroys hosted windows when Explorer restarts or when their monitor is disconnected, and hosted windows are detached when the system DPI changes. Keep the state you want to preserve outside the window.
+- The factory receives a new label for every window: the base label followed by a number, such as `widget-1`, then `widget-2`. Build the window with that label. A window destroyed by Explorer keeps its label registered in Tauri, so the same label cannot be used again. Match the windows in capabilities with a glob, such as `"windows": ["widget-*"]`, and get the current window from the handle instead of looking it up by label. Give each controller its own base label.
 - The taskbar layout decides the size of the window, so let the page fill it. Do not show, move, or resize the window yourself.
 - While a controller runs, the plugin keeps Tauri from exiting when its last window closes, because the taskbar destroys the window before it is recreated. Exit with `AppHandle::exit`, for example from a context menu.
 - The taskbar follows the Windows theme mode, which can differ from the app mode the page sees via `prefers-color-scheme`. Read `SystemUsesLightTheme` under `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize` to match it.

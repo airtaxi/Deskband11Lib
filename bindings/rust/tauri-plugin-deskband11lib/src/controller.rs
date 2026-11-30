@@ -62,7 +62,7 @@ pub fn taskbar_window_builder<'a, R: Runtime, M: Manager<R>>(
         .shadow(false)
 }
 
-type CreateWindow<R> = Box<dyn Fn(&AppHandle<R>) -> tauri::Result<WebviewWindow<R>>>;
+type CreateWindow<R> = Box<dyn Fn(&AppHandle<R>, &str) -> tauri::Result<WebviewWindow<R>>>;
 type EventHandler<R> = Box<dyn Fn(&WebviewWindow<R>, &HostEvent)>;
 
 /// Creates a webview window, hosts it in the taskbar, and creates it again whenever the taskbar requires it.
@@ -71,10 +71,17 @@ type EventHandler<R> = Box<dyn Fn(&WebviewWindow<R>, &HostEvent)>;
 /// disconnected, and the window is detached when the system DPI changes. In each case the controller releases
 /// the host, destroys the window, waits for the taskbar to settle, then calls the factory again.
 ///
+/// The factory receives a new label for every window it builds: the base label followed by a number, such as
+/// `widget-1`, then `widget-2`. Build the window with exactly that label, because a window that Explorer destroys
+/// keeps its label registered in Tauri, so a reused label cannot be built again. Capabilities can match every
+/// window of the controller with a glob, such as `"windows": ["widget-*"]`, and [`TaskbarWindowHandle::window`]
+/// returns the current one. Controllers running together need different base labels.
+///
 /// The factory must build a new, hidden window, preferably from [`taskbar_window_builder`]. Do not show, move
 /// or resize the window yourself. Start the controller on the main thread, for example from the setup hook.
 pub struct TaskbarWindowController<R: Runtime> {
     app: AppHandle<R>,
+    base_label: String,
     create_window: CreateWindow<R>,
     options: TaskbarContentHostOptions,
     recreation_delay: Duration,
@@ -82,12 +89,15 @@ pub struct TaskbarWindowController<R: Runtime> {
 }
 
 impl<R: Runtime> TaskbarWindowController<R> {
+    /// Creates a controller whose windows are labeled `<base_label>-<number>` and built by `create_window`.
     pub fn new(
         app: &AppHandle<R>,
-        create_window: impl Fn(&AppHandle<R>) -> tauri::Result<WebviewWindow<R>> + 'static,
+        base_label: impl Into<String>,
+        create_window: impl Fn(&AppHandle<R>, &str) -> tauri::Result<WebviewWindow<R>> + 'static,
     ) -> Self {
         Self {
             app: app.clone(),
+            base_label: base_label.into(),
             create_window: Box::new(create_window),
             options: TaskbarContentHostOptions::default(),
             recreation_delay: DEFAULT_RECREATION_DELAY,
@@ -120,6 +130,7 @@ impl<R: Runtime> TaskbarWindowController<R> {
             configuration: self,
             state: RefCell::new(RunningState::default()),
             is_running: Cell::new(true),
+            next_window_number: Cell::new(1),
         });
         running.create()?;
         RUNNING_CONTROLLERS.with_borrow_mut(|controllers| controllers.push(running.clone()));
@@ -169,6 +180,7 @@ struct Running<R: Runtime> {
     configuration: TaskbarWindowController<R>,
     state: RefCell<RunningState<R>>,
     is_running: Cell<bool>,
+    next_window_number: Cell<u64>,
 }
 
 struct RunningState<R: Runtime> {
@@ -196,7 +208,10 @@ struct TaskbarEdgeChangedPayload {
 
 impl<R: Runtime> Running<R> {
     fn create(self: &Rc<Self>) -> Result<()> {
-        let window = (self.configuration.create_window)(&self.configuration.app)?;
+        let window_number = self.next_window_number.get();
+        self.next_window_number.set(window_number + 1);
+        let label = format!("{}-{window_number}", self.configuration.base_label);
+        let window = (self.configuration.create_window)(&self.configuration.app, &label)?;
         let host = match create_host(&window, &self.configuration.options) {
             Ok(host) => host,
             Err(error) => {
@@ -271,7 +286,7 @@ impl<R: Runtime> Running<R> {
         });
     }
 
-    // The window is destroyed before its replacement is created, because both use the same label.
+    // Drops the host and destroys the window before its replacement is created.
     fn release(&self) {
         let (host, window) = {
             let mut state = self.state.borrow_mut();

@@ -266,9 +266,9 @@ app.whenReady().then(() =&gt; {
 tauri::<span class="t">Builder</span>::default()
     .plugin(tauri_plugin_deskband11lib::init())
     .setup(|app| {
-        <span class="t">TaskbarWindowController</span>::new(app.handle(), |app| {
+        <span class="t">TaskbarWindowController</span>::new(app.handle(), "widget", |app, label| {
             <span class="k">let</span> url = <span class="t">WebviewUrl</span>::App("index.html".into());
-            taskbar_window_builder(app, "widget", url)
+            taskbar_window_builder(app, label, url)
                 .transparent(<span class="k">true</span>)
                 .build()
         })

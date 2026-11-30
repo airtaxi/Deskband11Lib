@@ -2,7 +2,7 @@
 //!
 //! Register the plugin with [`init`], then start a [`TaskbarWindowController`] from the setup hook. The
 //! controller creates the window through your factory, attaches it to the taskbar, and creates it again
-//! whenever the taskbar requires it.
+//! whenever the taskbar requires it. Each window gets a new label, such as `widget-1`, then `widget-2`.
 //!
 //! ```ignore
 //! use tauri_plugin_deskband11lib::{TaskbarContentHostOptions, TaskbarWindowController, taskbar_window_builder};
@@ -10,7 +10,7 @@
 //! tauri::Builder::default()
 //!     .plugin(tauri_plugin_deskband11lib::init())
 //!     .setup(|app| {
-//!         TaskbarWindowController::new(app.handle(), |app| taskbar_window_builder(app, "widget", tauri::WebviewUrl::App("index.html".into())).transparent(true).build())
+//!         TaskbarWindowController::new(app.handle(), "widget", |app, label| taskbar_window_builder(app, label, tauri::WebviewUrl::App("index.html".into())).transparent(true).build())
 //!             .options(TaskbarContentHostOptions { preferred_width: Some(200.0), ..Default::default() })
 //!             .start()?;
 //!         Ok(())

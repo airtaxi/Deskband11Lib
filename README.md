@@ -177,8 +177,8 @@ use tauri_plugin_deskband11lib::{TaskbarContentHostOptions, TaskbarWindowControl
 tauri::Builder::default()
     .plugin(tauri_plugin_deskband11lib::init())
     .setup(|app| {
-        TaskbarWindowController::new(app.handle(), |app| {
-            taskbar_window_builder(app, "widget", WebviewUrl::App("index.html".into()))
+        TaskbarWindowController::new(app.handle(), "widget", |app, label| {
+            taskbar_window_builder(app, label, WebviewUrl::App("index.html".into()))
                 .transparent(true)
                 .build()
         })

@@ -2,12 +2,12 @@
 #![windows_subsystem = "windows"]
 
 use tauri::menu::{Menu, MenuItem};
-use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WindowEvent};
+use tauri::{AppHandle, WebviewUrl, WebviewWindow, WindowEvent};
 use tauri_plugin_deskband11lib::{
     TaskbarContentHostOptions, TaskbarWindowController, taskbar_window_builder,
 };
 
-const CLOCK_WINDOW_LABEL: &str = "clock";
+const CLOCK_WINDOW_BASE_LABEL: &str = "clock";
 const EXIT_MENU_ITEM_IDENTIFIER: &str = "exit";
 const PERSONALIZE_KEY_PATH: &str = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
 
@@ -21,28 +21,28 @@ fn main() {
             }
         })
         .setup(|app| {
-            TaskbarWindowController::new(app.handle(), create_clock_window)
-                .options(TaskbarContentHostOptions {
-                    preferred_width: Some(150.0),
-                    ..Default::default()
-                })
-                .start()?;
+            TaskbarWindowController::new(
+                app.handle(),
+                CLOCK_WINDOW_BASE_LABEL,
+                create_clock_window,
+            )
+            .options(TaskbarContentHostOptions {
+                preferred_width: Some(150.0),
+                ..Default::default()
+            })
+            .start()?;
             Ok(())
         })
         .run(tauri::generate_context!())
         .expect("The clock failed to run.");
 }
 
-fn create_clock_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
-    let window = taskbar_window_builder(
-        app,
-        CLOCK_WINDOW_LABEL,
-        WebviewUrl::App("index.html".into()),
-    )
-    .inner_size(150.0, 48.0)
-    .transparent(true)
-    .on_page_load(|window, _| apply_taskbar_theme(&window))
-    .build()?;
+fn create_clock_window(app: &AppHandle, label: &str) -> tauri::Result<WebviewWindow> {
+    let window = taskbar_window_builder(app, label, WebviewUrl::App("index.html".into()))
+        .inner_size(150.0, 48.0)
+        .transparent(true)
+        .on_page_load(|window, _| apply_taskbar_theme(&window))
+        .build()?;
 
     let theme_window = window.clone();
     window.on_window_event(move |event| {
@@ -73,11 +73,7 @@ fn is_taskbar_light_theme() -> bool {
 }
 
 #[tauri::command]
-fn show_context_menu(app: AppHandle) -> tauri::Result<()> {
-    let Some(window) = app.get_webview_window(CLOCK_WINDOW_LABEL) else {
-        return Ok(());
-    };
-
+fn show_context_menu(app: AppHandle, window: WebviewWindow) -> tauri::Result<()> {
     let exit_item = MenuItem::with_id(&app, EXIT_MENU_ITEM_IDENTIFIER, "Exit", true, None::<&str>)?;
     let menu = Menu::with_items(&app, &[&exit_item])?;
     window.popup_menu(&menu)
