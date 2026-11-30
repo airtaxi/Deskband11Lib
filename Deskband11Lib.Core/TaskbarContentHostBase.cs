@@ -69,6 +69,9 @@ public class TaskbarContentHostBase : IDisposable
 
     public TaskbarEdge TaskbarEdge { get; private set; }
 
+    // Delivers WM_DESTROY to the hosted window when Explorer terminates and the window receives only WM_NCDESTROY. See HostedWindowDestructionGuard.
+    internal bool GuardsHostedWindowDestruction { get; init; }
+
     public bool IsTaskbarVertical => TaskbarEdgeDetector.IsVertical(TaskbarEdge);
 
     public TaskbarAlignment GetTaskbarAlignment() => TaskbarAlignmentDetector.ReadRegistryAlignment();
@@ -144,6 +147,7 @@ public class TaskbarContentHostBase : IDisposable
         _slotRegistry.Unregister();
         _ownSlot = null;
 
+        if (GuardsHostedWindowDestruction) HostedWindowDestructionGuard.Remove(_windowHandle);
         _ = PInvoke.SetWindowRgn(_windowHandle, HRGN.Null, true);
         NativeWindowMethods.SetWindowStyle(_windowHandle, _originalWindowStyle);
         PInvoke.SetParent(_windowHandle, _originalParentWindow);
@@ -232,6 +236,7 @@ public class TaskbarContentHostBase : IDisposable
 
         _originalParentWindow = PInvoke.GetParent(_windowHandle);
         _originalWindowStyle = NativeWindowMethods.GetWindowStyle(_windowHandle);
+        if (GuardsHostedWindowDestruction) HostedWindowDestructionGuard.Install(_windowHandle);
         PInvoke.SetParent(_windowHandle, _taskbarWindowLocator.TaskbarWindow);
         _requiresReparenting = PInvoke.GetParent(_windowHandle) != _taskbarWindowLocator.TaskbarWindow;
         ApplyHostedWindowStyle();

@@ -23,6 +23,7 @@ internal sealed class NativeTaskbarContentHost : TaskbarContentHostBase
         _platformAdapter = platformAdapter;
         _eventCallback = eventCallback;
         _userData = userData;
+        GuardsHostedWindowDestruction = true;
         _dispatcher.UnhandledException += OnDispatcherUnhandledException;
         _platformAdapter.ContentBoundsApplied += OnPlatformAdapterContentBoundsApplied;
         TaskbarWindowRecreated += OnTaskbarWindowRecreated;

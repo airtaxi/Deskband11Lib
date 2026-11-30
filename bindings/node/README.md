@@ -44,7 +44,8 @@ app.whenReady().then(() => {
 - The taskbar layout decides the size of the window, so let the page fill the window. Do not show, move, or resize the window yourself.
 - The taskbar follows the Windows theme mode, which can differ from the app mode the page sees via `prefers-color-scheme`. `nativeTheme.shouldUseDarkColorsForSystemIntegratedUI` tells you which one the taskbar uses.
 - The taskbar destroys hosted windows when Explorer restarts or when the monitor they sit on is disconnected, and hosted windows are detached when the system DPI changes. The controller handles all three cases by destroying the old window and calling your factory again, so keep the state you want to preserve outside the window.
-- While the controller runs, it keeps Electron from quitting when the last window closes. If your app quits from its own `window-all-closed` listener, skip that while `controller.isRecreating` is true, and give users another way to exit, such as a context menu.
+- While the controller runs, it keeps Electron from quitting when the last window closes. If your app quits from its own `window-all-closed` listener, skip that while `controller.isRecreating` is true, and give users another way to exit, such as a context menu. When the taskbar destroys the window, `isRecreating` is already true in `closed` and `window-all-closed` listeners, and it stays true until the new window is created.
+- The window emits `closed` each time the taskbar destroys it, so keep `closed` handlers to cleanup that is safe to repeat on every recreation.
 
 Listen to the controller to react to the taskbar:
 

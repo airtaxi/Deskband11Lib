@@ -67,6 +67,7 @@ export class ElectronTaskbarWindowController extends EventEmitter<ElectronTaskba
     #window: BrowserWindow | null = null;
     #host: TaskbarContentHost | null = null;
     #recreationTimer: NodeJS.Timeout | null = null;
+    #isWindowLost = false;
     #isRunning = false;
 
     constructor(createWindow: () => BrowserWindow, options: ElectronTaskbarWindowControllerOptions = {}) {
@@ -84,9 +85,13 @@ export class ElectronTaskbarWindowController extends EventEmitter<ElectronTaskba
         return this.#host;
     }
 
-    /** True between the release of a window and the creation of its replacement. */
+    /**
+     * True from the moment the taskbar destroys the window or the controller releases it until the replacement is
+     * created. When the taskbar destroys the window, as when Explorer restarts or the monitor of the window is
+     * disconnected, it is already true in closed and window-all-closed listeners.
+     */
     get isRecreating(): boolean {
-        return this.#recreationTimer !== null;
+        return this.#recreationTimer !== null || this.#isWindowLost;
     }
 
     start(): void {
@@ -101,6 +106,7 @@ export class ElectronTaskbarWindowController extends EventEmitter<ElectronTaskba
         this.#isRunning = false;
         if (this.#recreationTimer !== null) clearTimeout(this.#recreationTimer);
         this.#recreationTimer = null;
+        this.#isWindowLost = false;
         app.removeListener('window-all-closed', keepApplicationRunning);
         destroyWindow(this.#release());
     }
@@ -120,8 +126,14 @@ export class ElectronTaskbarWindowController extends EventEmitter<ElectronTaskba
         host.on('taskbarEdgeChanged', event => this.emit('taskbarEdgeChanged', event));
         host.on('layoutError', event => this.emit('layoutError', event));
         host.on('taskbarWindowRecreationRequired', () => this.#scheduleRecreation());
+        // The controller clears #window before it destroys a window itself, so a closed window that is still current was destroyed by the taskbar.
+        // The listener runs before the closed listeners added by createWindow.
+        window.prependOnceListener('closed', () => {
+            if (this.#window === window) this.#isWindowLost = true;
+        });
         this.#window = window;
         this.#host = host;
+        this.#isWindowLost = false;
         this.emit('windowCreated', window);
         void this.#showAndAttach(window, host);
     }
