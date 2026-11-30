@@ -35,9 +35,13 @@ fn main() {
         library_path.display()
     );
 
-    // OUT_DIR is <target>/<profile>/build/<package>/out, so the profile directory that holds the executables is three levels up.
+    // OUT_DIR is <target>/<profile>/build/<package>-<hash>/out or <target>/<profile>/build/<package>/<hash>/out depending on the Cargo build directory layout, so the profile directory that holds the executables is the parent of the build directory.
     let output_directory = PathBuf::from(env::var("OUT_DIR").expect("Cargo sets OUT_DIR."));
-    let Some(profile_directory) = output_directory.ancestors().nth(3) else {
+    let Some(profile_directory) = output_directory
+        .ancestors()
+        .find(|directory| directory.file_name().is_some_and(|name| name == "build"))
+        .and_then(|build_directory| build_directory.parent())
+    else {
         return;
     };
 
