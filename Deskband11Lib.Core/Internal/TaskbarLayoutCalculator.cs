@@ -111,9 +111,9 @@ internal sealed class TaskbarLayoutCalculator(TaskbarWindowLocator taskbarWindow
         var allSlots = new List<TaskbarSlotInfo>(siblings) { ownSlot };
         allSlots.Sort((a, b) => (a.ManualSlotPriority, a.SlotIndex).CompareTo((b.ManualSlotPriority, b.SlotIndex)));
 
-        var nonResizableFixedSlots = allSlots.Where(slot => !slot.IsStretch && !slot.AllowFixedSlotResize).OrderBy(slot => slot.ManualSlotPriority).ThenBy(slot => slot.SlotIndex).ToList();
-        var resizableFixedSlots = allSlots.Where(slot => !slot.IsStretch && slot.AllowFixedSlotResize).OrderBy(slot => slot.ManualSlotPriority).ThenBy(slot => slot.SlotIndex).ToList();
-        var stretchSlots = allSlots.Where(slot => slot.IsStretch).OrderBy(slot => slot.ManualSlotPriority).ThenBy(slot => slot.SlotIndex).ToList();
+        var nonResizableFixedSlots = allSlots.Where(slot => !slot.IsStretch && !slot.AllowFixedSlotResize).ToList();
+        var resizableFixedSlots = allSlots.Where(slot => !slot.IsStretch && slot.AllowFixedSlotResize).ToList();
+        var stretchSlots = allSlots.Where(slot => slot.IsStretch).ToList();
 
         var allocations = new Dictionary<nint, int>();
         var allocatedWidthSum = 0;
